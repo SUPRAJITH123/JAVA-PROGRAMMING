@@ -1,0 +1,238 @@
+Importjava.util.*;
+
+ClassPatient{
+PrivateintpatientId;
+
+Private String name; Private int age; PrivateStringcontact;
+
+PublicPatient(intpatientId,Stringname,intage,Stringcontact){ This.patientId = patientId;
+This.name = name; This.age = age; This.contact=contact;
+}
+
+
+PublicintgetPatientId(){returnpatientId;} Public String getName() { return name; }
+
+@Override
+PublicStringtoString(){
+Return“PatientID:“+patientId+“,Name:“+name +“,Age:“+age +“,Contact:“+contact;
+}
+}
+
+
+Class LabTest { PrivateinttestId;
+Private String testName; PrivatedoubletestCharge;
+
+PublicLabTest(inttestId,StringtestName,doubletestCharge){ This.testId = testId;
+This.testName = testName; This.testCharge=testCharge;
+
+}
+
+
+PublicintgetTestId(){returntestId;}
+PublicdoublegetTestCharge(){returntestCharge;}
+
+
+@Override
+PublicStringtoString(){
+Return“TestID:“+testId+“,Name:“+testName+“,Charge:₹”+testCharge;
+}
+}
+
+
+Class Sample {PrivateintsampleId;
+Private booleancollected;
+
+
+PublicSample(intsampleId){ This.sampleId = sampleId; This.collected = false;
+}
+
+
+PublicvoidcollectSample(){ This.collected = true;
+}
+
+
+PublicbooleanisCollected(){ Return collected;
+}
+
+@Override
+
+PublicStringtoString(){
+Return“SampleID:“+sampleId+“,Collected:“+collected;
+}
+}
+
+
+Class TestResult { PrivateintresultId;
+PrivateStringresultValue; Private String status;
+
+PublicTestResult(intresultId,StringresultValue,Stringstatus){ This.resultId = resultId;
+This.resultValue=resultValue; This.status = status;
+}
+
+
+@Override
+PublicStringtoString(){
+Return“ResultID:“+resultId+“,Value:“+resultValue+“,Status:“+ status;
+}
+}
+
+
+Class TestOrderItem { Private LabTest test; Private Sample sample; PrivateTestResultresult;
+
+PublicTestOrderItem(LabTesttest){ This.test = test;
+
+This.sample=null; This.result = null;
+}
+
+
+PublicvoidaddSample(Samplesample){this.sample=sample;} Public void addResult(TestResult result) { this.result = result; } Public LabTest getTest() { return test; }
+PublicSamplegetSample(){returnsample;} PublicTestResultgetResult(){returnresult;}
+
+@Override
+PublicStringtoString(){
+Return“Test:“+ test +“\nSample:“+(sample!=null?sample:“Pending”)+	“\nResult:“
++(result!=null ?result:“Pending”);
+}
+}
+
+
+Class TestOrder { PrivateintorderId;
+PrivatePatientpatient;
+PrivateList<TestOrderItem>items; Private String status;
+
+PublicTestOrder(intorderId,Patientpatient){ This.orderId = orderId;
+This.patient = patient; This.items=newArrayList<>(); This.status = “Created”;
+
+}
+PublicvoidaddItem(TestOrderItemitem){items.add(item);} Public int getOrderId() { return orderId; }
+PublicPatientgetPatient(){returnpatient;}
+PublicList<TestOrderItem>getItems(){returnitems;}
+
+
+PublicdoublecalculateTotal(){
+Returnitems.stream().mapToDouble(I->i.getTest().getTestCharge()).sum();
+}
+
+
+@Override
+PublicStringtoString(){
+Return“\nOrderID:“+orderId+“\nPatient:“+patient.getName()+“\nStatus:“+status;
+}
+}
+
+
+ClassInvoice{
+Private int invoiceId;Private TestOrder order; PrivatedoubletotalAmount;
+PrivateStringpaymentStatus;
+
+
+PublicInvoice(intinvoiceId,TestOrderorder){ This.invoiceId = invoiceId;
+This.order=order;
+This.totalAmount = order.calculateTotal(); This.paymentStatus = “Unpaid”;
+}
+
+
+
+PublicvoidmakePayment(){this.paymentStatus=“Paid”;} @Override
+PublicStringtoString(){
+Return“InvoiceID:“+invoiceId+“\nOrderID:“+order.getOrderId()+
+“\nTotalAmount:₹”+totalAmount+“\nPaymentStatus:“+paymentStatus;
+}
+}
+
+
+PublicclassHospitalLabManagement{
+Private static Scanner sc = new Scanner(System.in); Private static List<Patient> patients = new ArrayList<>(); Private static List<LabTest> tests = new ArrayList<>(); PrivatestaticList<TestOrder>orders=newArrayList<>(); Private static List<Invoice> invoices = newArrayList<>();
+
+Publicstaticvoidmain(String[]args){ Int choice;
+Do {
+System.out.println(“\n---HospitalLabTestManagement---“); System.out.println(“1. Add Patient”);
+System.out.println(“2. Add Lab Test”); System.out.println(“3.CreateTestOrder”); System.out.println(“4. Collect Sample”); System.out.println(“5. Record Result”); System.out.println(“6. Generate Invoice”); System.out.println(“7. Show Orders”); System.out.println(“8. Exit”);
+
+System.out.print(“Enteryourchoice:“); Choice = sc.nextInt();
+Sc.nextLine(); Switch(choice){
+Case 1 -> addPatient(); Case 2 -> addLabTest(); Case3->createTestOrder(); Case 4 -> collectSample(); Case 5 -> recordResult(); Case6->generateInvoice(); Case 7 -> displayOrders();
+Case8->System.out.println(“Exiting…Thankyou!”); Default -> System.out.println(“Invalid choice!”);
+}
+}while (choice!=8);
+}
+
+
+Private static void addPatient() { System.out.print(“EnterPatientID:“); Int id = sc.nextInt(); sc.nextLine(); System.out.print(“Enter Name: “); String name = sc.nextLine(); System.out.print(“Enter Age: “);
+Intage=sc.nextInt();sc.nextLine(); System.out.print(“Enter Contact: “); String contact = sc.nextLine();
+Patients.add(newPatient(id,name,age,contact)); System.out.println(“Patient added successfully.”);
+
+}
+
+
+Private static void addLabTest() { System.out.print(“EnterTestID:“); Int id = sc.nextInt(); sc.nextLine();
+System.out.print(“Enter Test Name: “); String name = sc.nextLine(); System.out.print(“EnterTestCharge:“); Double charge = sc.nextDouble();
+Tests.add(newLabTest(id,name,charge));	System.out.println(“LabTestaddedsuccessfully.”);
+}
+
+
+Private static void createTestOrder() { System.out.print(“Enter Order ID: “); Int oid = sc.nextInt(); System.out.print(“EnterPatientID:“); Int pid = sc.nextInt();
+
+Patientpatient=patients.stream().filter(p ->p.getPatientId()==pid).findFirst().orElse(null); If (patient == null) {
+System.out.println(“Patientnotfound!”); Return;
+}
+
+
+TestOrderorder=newTestOrder(oid,patient);
+System.out.print(“How many tests to add? “);	Int count = sc.nextInt();
+
+For (int I = 0; I < count; i++) { System.out.print(“EnterTestID:“); Int tid = sc.nextInt();
+LabTest test = tests.stream().filter(t -> t.getTestId() == tid).findFirst().orElse(null);	If (test != null)
+Order.addItem(newTestOrderItem(test));
+}
+
+Orders.add(order);
+System.out.println(“TestOrdercreatedsuccessfully.”);
+}
+
+Private static void collectSample() { System.out.print(“EnterOrderID:“); Int oid = sc.nextInt();
+TestOrderorder=orders.stream().filter(o->o.getOrderId()==oid).findFirst().orElse(null); If (order == null) { System.out.println(“Order not found!”); return; }
+
+Intsid=1000;
+For(TestOrderItemitem:order.getItems()){ Sample s = new Sample(sid++);
+s.collectSample(); item.addSample(s);
+}
+System.out.println(“Samplescollectedfororder“+oid);
+}
+
+
+Private static void recordResult() { System.out.print(“EnterOrderID:“);
+
+Intoid=sc.nextInt();
+TestOrderorder=orders.stream().filter(o->o.getOrderId()==oid).findFirst().orElse(null); If (order == null) { System.out.println(“Order not found!”); return; }
+
+Intrid=5000;
+For(TestOrderItemitem:order.getItems()){
+If (item.getSample() != null && item.getSample().isCollected()) {	System.out.print(“Enter result for “ + item.getTest().toString() + “: “);
+Sc.nextLine();
+String value= sc.nextLine();
+Item.addResult(newTestResult(rid++,value,“Completed”));
+}else {
+System.out.println(“Samplenotcollectedforthistest.”);
+}
+}
+System.out.println(“Resultsrecordedfororder“+oid);
+}
+
+
+Private static void generateInvoice() { System.out.print(“EnterOrderID:“); Int oid = sc.nextInt();
+TestOrderorder=orders.stream().filter(o->o.getOrderId()==oid).findFirst().orElse(null); If (order == null) { System.out.println(“Order not found!”); return; }
+
+Invoiceinvoice=newInvoice(oid+100,order); Invoices.add(invoice); System.out.println(invoice); System.out.print(“Make payment? (y/n): “); Char ch = sc.next().charAt(0);
+
+If(ch==‘y’||ch==‘Y’)invoice.makePayment(); System.out.println(invoice);
+}
+
+
+PrivatestaticvoiddisplayOrders(){ For (TestOrder o : orders) {
+System.out.println(o);
+For(TestOrderItemitem:o.getItems()){ System.out.println(item);
+}
+}
+}
+}
